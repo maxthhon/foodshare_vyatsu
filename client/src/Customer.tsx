@@ -1,7 +1,7 @@
 import { Clock3, CreditCard, Leaf, LogOut, Minus, Plus, ShoppingBag, Trash2, UserRound } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { api, authenticate, logout, message, useResource } from './api';
+import { api, authenticate, createIdempotencyKey, logout, message, useResource } from './api';
 import { money, number, offerPhoto, pickupWindow, queryString, shortDate, statusLabels } from './format';
 import { useAuth, useCart } from './state';
 import type { Allergen, Impact, Offer, Order, OrderStatus, Page, Payment, Profile, Role } from './types';
@@ -189,7 +189,7 @@ export function OrderPage() {
         await api('/orders/' + id + '/cancel', { method: 'POST', mode: 'required' });
         setInfo('Заказ отменён.');
       } else {
-        const key = keys.current[kind] ?? (keys.current[kind] = crypto.randomUUID());
+        const key = keys.current[kind] ?? (keys.current[kind] = createIdempotencyKey());
         const result = await api<{ orderStatus: OrderStatus; payment: Payment }>('/orders/' + id + '/payments', {
           method: 'POST', mode: 'required', key, body: { outcome: kind },
         });

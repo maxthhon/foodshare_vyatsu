@@ -44,6 +44,12 @@ export function subscribeSession(listener: (value: Session | null) => void) {
   return () => { listeners.delete(listener); };
 }
 
+export function createIdempotencyKey() {
+  // getRandomValues also works on HTTP, unlike randomUUID.
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
 async function send<T>(path: string, options: Options = {}, token?: string): Promise<T> {
   const headers = new Headers();
   if (token) headers.set('Authorization', 'Bearer ' + token);

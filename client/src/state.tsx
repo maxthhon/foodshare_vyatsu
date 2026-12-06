@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { api, currentSession, refreshSession, subscribeSession, useResource } from './api';
+import { api, createIdempotencyKey, currentSession, refreshSession, subscribeSession, useResource } from './api';
 import type { Offer, Page, Session } from './types';
 
 type AuthState = { ready: boolean; session: Session | null };
@@ -20,7 +20,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 type CartLine = { offer: Offer; quantity: number };
 type CartState = { lines: CartLine[]; key: string; attemptedFor?: string };
-const emptyCart = (): CartState => ({ lines: [], key: crypto.randomUUID() });
+const emptyCart = (): CartState => ({ lines: [], key: createIdempotencyKey() });
 const storageKey = 'foodshare.cart.v1';
 function loadCart(): CartState {
   try {
@@ -67,14 +67,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const lines = existing
         ? previous.lines.map((line) => line.offer.id === offer.id ? { offer, quantity: line.quantity + quantity } : line)
         : [...previous.lines, { offer, quantity }];
-      return { lines, key: crypto.randomUUID() };
+      return { lines, key: createIdempotencyKey() };
     });
   }
   function setQuantity(id: string, quantity: number) {
     setCart((previous) => ({
       lines: previous.lines.flatMap((line) => line.offer.id !== id ? [line]
         : quantity > 0 ? [{ ...line, quantity: Math.min(quantity, line.offer.remainingQuantity, 100) }] : []),
-      key: crypto.randomUUID(),
+      key: createIdempotencyKey(),
     }));
   }
   const count = cart.lines.reduce((sum, line) => sum + line.quantity, 0);
