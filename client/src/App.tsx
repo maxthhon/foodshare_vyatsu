@@ -1,6 +1,7 @@
 import { ClipboardList, Heart, House, Map, MapPin, ShoppingBag, Store, UserRound } from 'lucide-react';
 import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useParams } from 'react-router-dom';
+import { useTrackPage } from './analytics';
 import { Catalog, FavoritesPage, OfferPage } from './Catalog';
 import { AuthPage, CartPage, OrderPage, OrdersPage, ProfilePage } from './Customer';
 import { AuthProvider, CartProvider, FavoritesProvider, useAuth, useCart } from './state';
@@ -64,6 +65,7 @@ function Header() {
 }
 
 function Shell() {
+  useTrackPage();
   const { pathname, hash } = useLocation();
   useEffect(() => { if (!hash) window.scrollTo({ top: 0 }); }, [pathname, hash]);
   return <>

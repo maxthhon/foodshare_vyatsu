@@ -46,6 +46,8 @@ jobs:
     steps:
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.0.3
+        env:
+          FOODSHARE_MAPS_BUILD_KEY: ${{ secrets.VITE_YANDEX_MAPS_API_KEY }}
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
@@ -53,6 +55,7 @@ jobs:
           port: ${{ secrets.SSH_PORT || 22 }}
           script_stop: true
           command_timeout: 30m
+          envs: FOODSHARE_MAPS_BUILD_KEY
           script: |
             # Переходим в директорию проекта
             cd /home/${{ secrets.SSH_USER }}/foodshare_vyatsu
@@ -66,6 +69,9 @@ jobs:
 
             # Собираем и поднимаем контейнеры в фоне
             docker compose down --remove-orphans
+            if [ -n "${FOODSHARE_MAPS_BUILD_KEY:-}" ]; then
+              export VITE_YANDEX_MAPS_API_KEY="$FOODSHARE_MAPS_BUILD_KEY"
+            fi
             docker compose up -d --build
 
 
