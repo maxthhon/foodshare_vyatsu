@@ -14,6 +14,8 @@ import { startReservationWorker } from './services/orders.js';
 
 const app = express();
 app.disable('x-powered-by');
+// The API sits behind exactly one reverse proxy (nginx in the client container).
+app.set('trust proxy', 1);
 app.use('/api', cors({ origin: corsOrigins, credentials: true }));
 app.use('/api', express.json({ limit: '16kb' }));
 

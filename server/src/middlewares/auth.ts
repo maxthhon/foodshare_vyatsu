@@ -42,9 +42,19 @@ export function requireRole(role: Role): RequestHandler {
   };
 }
 
+function isSameOrigin(origin: string, host: string | undefined) {
+  if (!host) return false;
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+
 export const requireBrowserOrigin: RequestHandler = (request, _response, next) => {
   const origin = request.get('origin');
-  if (origin && !browserOrigins.has(origin)) {
+  // Same-origin requests (page and API served from one host, e.g. via nginx) are always allowed.
+  if (origin && !browserOrigins.has(origin) && !isSameOrigin(origin, request.get('host'))) {
     throw new ApiError(403, 'FORBIDDEN_ORIGIN', 'Origin is not allowed');
   }
   next();
