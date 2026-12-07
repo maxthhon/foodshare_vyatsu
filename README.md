@@ -92,6 +92,12 @@ $login.user
 
 Вывод покажет только профиль покупателя с ролью `CUSTOMER`.
 
+## Google Analytics
+
+Контейнер `GTM-P2C2S5NS` загружается из общего HTML-шаблона. При первом открытии и переходах между маршрутами React отправляет событие `foodshare_page_view` в `dataLayer`. В его параметрах используются шаблоны маршрутов без идентификаторов заказов, строк запроса и фрагментов URL.
+
+В GTM настройте Google tag с ID потока GA4 вида `G-…` и параметром `send_page_view=false`. Для GA4 Event tag с именем `page_view` выберите триггер **Custom Event** со значением `foodshare_page_view`. Создайте переменные Data Layer для `page_location` и `page_referrer` и передайте их в соответствующие параметры тега. В GA4 отключите автоматические просмотры при изменении истории браузера, чтобы исключить дубли. Проверьте начальную загрузку и внутренние переходы в **Preview** контейнера и **DebugView** GA4, затем опубликуйте настройки GTM. [Настройка просмотров GA4](https://developers.google.com/analytics/devguides/collection/ga4/views?client_type=gtm)
+
 ## Каталог и заказы
 
 | API | Поведение |
