@@ -1,6 +1,7 @@
 services:
   postgres:
     image: postgres:17-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
       POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
@@ -17,6 +18,7 @@ services:
 
   redis:
     image: redis:7.4-alpine
+    restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]
     ports:
       - "127.0.0.1:${REDIS_PORT:-6379}:6379"
@@ -30,6 +32,7 @@ services:
 
   server:
     build: ./server
+    restart: unless-stopped
     environment:
       NODE_ENV: production
       SERVER_PORT: "3000"
@@ -59,6 +62,7 @@ services:
       retries: 12
 
   client:
+    restart: unless-stopped
     build:
       context: ./client
       args:
@@ -66,7 +70,6 @@ services:
     ports:
       - "${CLIENT_PORT:-80}:80"
     depends_on:
-
       server:
         condition: service_healthy
 
